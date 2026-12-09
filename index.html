@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crne rupe — putovanje od Zemlje do singularnosti</title>
+<meta name="description" content="Interaktivno putovanje 27.000 svjetlosnih godina do crne rupe u središtu galaksije — i pad kroz horizont događaja. Prava simulacija savijanja svjetlosti u pregledniku, na hrvatskom.">
+<meta name="theme-color" content="#050302">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Crne rupe — od Zemlje do singularnosti">
+<meta property="og:description" content="Preleti 27.000 svjetlosnih godina do Strijelca A* i padni kroz horizont događaja. Interaktivno, na hrvatskom.">
+<meta property="og:url" content="https://crnerupe.pages.dev/">
+<meta property="og:image" content="https://crnerupe.pages.dev/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://crnerupe.pages.dev/">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="vendor/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="css/style.css?v=1">
+</head>
+<body>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="flash" aria-hidden="true"></div>
+<div id="shout" aria-hidden="true"><span></span></div>
+
+<div id="loader" role="status" aria-live="polite">
+  <div class="ld-ring" aria-hidden="true"><i></i><b></b></div>
+  <p id="ldText">Savijam prostor-vrijeme…</p>
+  <div class="ld-bar"><i id="ldBar"></i></div>
+</div>
+
+<!-- ===== UVOD ===== -->
+<header id="hero">
+  <div class="hero-top">
+    <p class="kicker">Treće putovanje · od Zemlje do singularnosti</p>
+    <h1 class="title"><span class="t1">Crne</span> <span class="t2">rupe</span></h1>
+  </div>
+  <div class="hero-bot">
+    <p class="lead">Mjesta gdje gravitacija pobjeđuje i svjetlost. Preletjet ćemo 27.000 svjetlosnih godina do srca naše galaksije — i pasti u crnu rupu.</p>
+    <div class="hero-btns">
+      <button class="btn primary" id="startBtn"><span>Kreni na put</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m0 0l-6-6m6 6l6-6"/></svg></button>
+      <button class="btn ghost" id="heroCat">Katalog crnih rupa</button>
+    </div>
+    <p class="hint"><span class="on-desk">Uključi zvuk · pomiči kotačićem · povuci sliku za okretanje</span><span class="on-mob">Uključi zvuk · pomiči prstom prema gore</span></p>
+  </div>
+  <div class="scroll-cue" aria-hidden="true"><i></i></div>
+</header>
+
+<!-- ===== PUTOVANJE ===== -->
+<main id="journey" aria-label="Putovanje"></main>
+
+<!-- ===== HUD ===== -->
+<aside id="hud" aria-label="Instrumenti">
+  <div class="hud-head"><span class="dot"></span><span id="hudMode">Let kroz galaksiju</span></div>
+  <div class="hud-main">
+    <div class="hud-k" id="hudK1">Do Strijelca A*</div>
+    <div class="hud-v big" id="hudV1">27.000 sg</div>
+    <div class="hud-s" id="hudS1"></div>
+  </div>
+  <div class="hud-rows">
+    <div class="hud-row"><span class="hud-k" id="hudK2">Od Zemlje</span><span class="hud-v" id="hudV2">0 sg</span></div>
+    <div class="hud-row"><span class="hud-k" id="hudK3">Svjetlost putuje</span><span class="hud-v" id="hudV3">27.000 god.</span></div>
+    <div class="hud-row" id="hudR4"><span class="hud-k" id="hudK4">Plimna sila</span><span class="hud-v" id="hudV4">—</span></div>
+    <div class="hud-row" id="hudR5"><span class="hud-k" id="hudK5">Do singularnosti</span><span class="hud-v" id="hudV5">—</span></div>
+  </div>
+  <div class="hud-bar"><i id="hudBar"></i></div>
+</aside>
+
+<!-- ===== STAZA ===== -->
+<nav id="track" aria-label="Poglavlja"><div class="tr-line"><i id="trFill"></i></div><ol id="trList"></ol></nav>
+<div id="mprog" aria-hidden="true"><i></i></div>
+
+<!-- ===== ALATNA TRAKA ===== -->
+<div id="toolbar" role="toolbar" aria-label="Alati">
+  <button class="tb" id="tbSound" title="Zvuk (M)" aria-pressed="false"><svg viewBox="0 0 24 24"><path class="on" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/><path class="off" d="M4 9v6h4l5 4V5L8 9H4zm12.6 3l2.7 2.7-1.4 1.4-2.7-2.7-2.7 2.7-1.4-1.4 2.7-2.7-2.7-2.7 1.4-1.4 2.7 2.7 2.7-2.7 1.4 1.4-2.7 2.7z"/></svg><span>Zvuk</span></button>
+  <button class="tb" id="tbCat" title="Katalog (K)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm0 17a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z" opacity=".55"/></svg><span>Katalog</span><b id="catCount">0/13</b></button>
+  <button class="tb" id="tbQuiz" title="Kviz (Q)"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 16h-2v-2h2v2zm2.1-7.7l-.9.9c-.8.8-1.2 1.4-1.2 2.8h-2v-.5c0-1.1.4-2.1 1.2-2.8l1.2-1.3c.4-.4.6-.9.6-1.4a2 2 0 0 0-4 0H8a4 4 0 0 1 8 0c0 .9-.4 1.7-.9 2.3z"/></svg><span>Kviz</span></button>
+  <button class="tb" id="tbTeach" title="Za nastavnike (N)"><svg viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.9V17h2V9L12 3zM5 13.2v4L12 21l7-3.8v-4L12 17l-7-3.8z"/></svg><span>Nastavnici</span></button>
+  <button class="tb" id="tbFull" title="Cijeli zaslon (F)"><svg viewBox="0 0 24 24"><path d="M5 5h5V3H3v7h2V5zm9-2v2h5v5h2V3h-7zm5 16h-5v2h7v-7h-2v5zM5 14H3v7h7v-2H5v-5z"/></svg><span>Zaslon</span></button>
+  <button class="tb" id="tbHelp" title="Pomoć (H)"><svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16z"/></svg><span>Pomoć</span></button>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<!-- ===== KARTICA ===== -->
+<div class="overlay" id="cardOv" hidden>
+  <div class="card" id="card" role="dialog" aria-modal="true" aria-labelledby="cdName">
+    <button class="x" data-close aria-label="Zatvori">×</button>
+    <div class="cd-view"><canvas id="cdGl"></canvas><span class="cd-hint">povuci za okretanje · nije u mjerilu</span></div>
+    <div class="cd-info">
+      <span class="chip" id="cdType"></span>
+      <h2 id="cdName"></h2>
+      <p class="cd-lead" id="cdLead"></p>
+      <dl class="cd-facts" id="cdFacts"></dl>
+      <p class="cd-text" id="cdText"></p>
+      <p class="cd-fact" id="cdFact"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== KATALOG ===== -->
+<div class="overlay" id="catOv" hidden>
+  <div class="panel-ov wide" role="dialog" aria-modal="true" aria-labelledby="catTitle">
+    <button class="x" data-close aria-label="Zatvori">×</button>
+    <p class="kicker">Tvoja otkrića</p>
+    <h2 id="catTitle">Katalog crnih rupa</h2>
+    <p class="ov-sub" id="catSub"></p>
+    <div class="cat-grid" id="catGrid"></div>
+    <div class="ov-foot"><button class="btn small ghost" id="catReset">Obriši napredak</button></div>
+  </div>
+</div>
+
+<!-- ===== KVIZ ===== -->
+<div class="overlay" id="quizOv" hidden>
+  <div class="panel-ov" role="dialog" aria-modal="true" aria-labelledby="qzTitle">
+    <button class="x" data-close aria-label="Zatvori">×</button>
+    <div id="quiz"></div>
+  </div>
+</div>
+
+<!-- ===== NASTAVNICI ===== -->
+<div class="overlay" id="teachOv" hidden>
+  <div class="panel-ov wide" role="dialog" aria-modal="true" aria-labelledby="tcTitle">
+    <button class="x" data-close aria-label="Zatvori">×</button>
+    <div id="teach"></div>
+  </div>
+</div>
+
+<!-- ===== POMOĆ ===== -->
+<div class="overlay" id="helpOv" hidden>
+  <div class="panel-ov" role="dialog" aria-modal="true" aria-labelledby="hpTitle">
+    <button class="x" data-close aria-label="Zatvori">×</button>
+    <p class="kicker">Upute</p>
+    <h2 id="hpTitle">Kako putovati</h2>
+    <ul class="help">
+      <li><b>Pomiči se prema dolje</b> (kotačić, strelice, razmaknica ili prst) — putuješ prema crnoj rupi.</li>
+      <li><b>Povuci sliku</b> mišem ili prstom da okreneš pogled oko crne rupe. Dvoklik vraća pogled.</li>
+      <li><b>Kartice crnih rupa</b> otvaraju 3D prikaz; svaka otkrivena ide u katalog.</li>
+      <li>Lijevo je karta puta (klik skače na poglavlje), gore desno instrumenti.</li>
+    </ul>
+    <div class="keys">
+      <span><kbd>M</kbd> zvuk</span><span><kbd>K</kbd> katalog</span><span><kbd>Q</kbd> kviz</span><span><kbd>N</kbd> za nastavnike</span>
+      <span><kbd>F</kbd> cijeli zaslon</span><span><kbd>P</kbd> projektor</span><span><kbd>H</kbd> pomoć</span><span><kbd>Esc</kbd> zatvori</span>
+      <span><kbd>↓</kbd> <kbd>↑</kbd> dalje / natrag</span><span><kbd>Home</kbd> na početak</span>
+    </div>
+    <p class="ov-note">Slika crne rupe računa se uživo: za svaki piksel prati se zraka svjetlosti kroz zakrivljeni prostor-vrijeme. Ako je prikaz spor, kvaliteta se sama smanjuje.</p>
+  </div>
+</div>
+
+<noscript><p class="nojs">Ova stranica treba JavaScript i WebGL 2.</p></noscript>
+
+<script src="js/data.js?v=1"></script>
+<script src="js/bh.js?v=1"></script>
+<script src="js/audio.js?v=1"></script>
+<script src="js/widgets.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>
