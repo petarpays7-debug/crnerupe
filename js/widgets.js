@@ -716,6 +716,7 @@ in vec2 aP; void main(){ gl_Position = vec4(aP,0.,1.); }`;
     const O = outs(host, [['d', 'Promjer horizonta'], ['T', 'Temperatura'], ['t', 'Ispari za'], ['u', 'U usporedbi sa svemirom']]);
     const cp = cap(host);
     let parts = [], acc = 0, crack = 0;
+    const stars = starsBG(170, 7);
     const L = loop((dt, time) => {
       const M = Math.pow(10, +sl.value);
       const T = 6.17e-8 * MSUN / M;
@@ -724,6 +725,7 @@ in vec2 aP; void main(){ gl_Position = vec4(aP,0.,1.); }`;
       C2.resize();
       const { ctx, w, h } = C2;
       ctx.fillStyle = '#050302'; ctx.fillRect(0, 0, w, h);
+      drawStars(ctx, w, h, stars, time, 0.75);
       const lm = +sl.value;
       const R = lerp(h * 0.05, h * 0.3, (lm - 11) / 30.2);
       const cx = w / 2, cy = h / 2;
@@ -733,7 +735,7 @@ in vec2 aP; void main(){ gl_Position = vec4(aP,0.,1.); }`;
       acc += rate * dt;
       while (acc > 1) { acc--; const a = Math.random() * 7; parts.push({ a, r: R * 1.05, v: 40 + hot * 160, l: 1, out: true }); }
       // upijanje pozadinskog zračenja
-      if (T < 2.725 && Math.random() < 0.6) { const a = Math.random() * 7; parts.push({ a, r: Math.max(w, h) * 0.55, v: -60, l: 1, out: false }); }
+      if (T < 2.725) for (let i = 0; i < 2; i++) if (Math.random() < 0.7) { const a = Math.random() * 7; parts.push({ a, r: Math.max(w, h) * (0.4 + Math.random() * 0.2), v: -(45 + Math.random() * 45), l: 0.35 + Math.random() * 0.45, out: false }); }
       ctx.globalCompositeOperation = 'lighter';
       parts = parts.filter((p) => p.l > 0 && (p.out ? p.r < Math.max(w, h) : p.r > R));
       parts.forEach((p) => {
@@ -745,12 +747,16 @@ in vec2 aP; void main(){ gl_Position = vec4(aP,0.,1.); }`;
           ctx.strokeStyle = `rgba(${col},${p.l})`; ctx.lineWidth = 1.6;
           ctx.beginPath(); ctx.moveTo(cx + ca * p.r, cy + sa * p.r); ctx.lineTo(cx + ca * (p.r - L), cy + sa * (p.r - L)); ctx.stroke();
         } else {
-          ctx.fillStyle = 'rgba(120,140,170,.5)';
-          ctx.fillRect(cx + ca * p.r, cy + sa * p.r, 1.5, 1.5);
+          // pozadinsko zračenje pada unutra (blijedi tragovi koji se ubrzavaju)
+          const k = clamp(1 - (p.r - R) / (Math.max(w, h) * 0.5), 0, 1), L = 4 + k * 10;
+          p.v -= dt * 60 * k;
+          ctx.strokeStyle = `rgba(150,175,215,${p.l * (0.3 + 0.7 * k)})`; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(cx + ca * p.r, cy + sa * p.r); ctx.lineTo(cx + ca * (p.r + L), cy + sa * (p.r + L)); ctx.stroke();
         }
       });
       ctx.globalCompositeOperation = 'source-over';
       if (hot > 0.5) { const fk = 0.85 + 0.15 * Math.sin(time * 23) * Math.sin(time * 7.3); const g = ctx.createRadialGradient(cx, cy, R, cx, cy, R * 3 * fk); g.addColorStop(0, `rgba(200,220,255,${(hot - 0.5) * 1.2})`); g.addColorStop(1, 'rgba(200,220,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 3 * fk, 0, 7); ctx.fill(); }
+      { const g2 = ctx.createRadialGradient(cx, cy, R * 0.98, cx, cy, R * 1.6); g2.addColorStop(0, `rgba(255,190,130,${0.28 * (1 - hot)})`); g2.addColorStop(1, 'rgba(255,190,130,0)'); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(cx, cy, R * 1.6, 0, 7); ctx.fill(); }
       ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
       ctx.strokeStyle = `rgba(255,220,180,${0.25 + hot * 0.6})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
       crack += dt;
