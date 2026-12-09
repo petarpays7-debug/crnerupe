@@ -6,8 +6,8 @@
    oznakom izdanja (?v=): prvo spremljena kopija.
    Pri svakom izdanju povećaj VERSION (i ?v= u index.html).
    ========================================================= */
-const VERSION = 'cr-v2';
-const V = '?v=2';
+const VERSION = 'cr-v3';
+const V = '?v=3';
 const PRECACHE = [
   './', 'index.html', 'manifest.webmanifest', 'img/icon.svg', 'img/icon-192.png',
   'css/style.css' + V, 'vendor/fonts/fonts.css' + V,

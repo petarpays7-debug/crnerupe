@@ -944,7 +944,7 @@
   };
 
   addEventListener('keydown', (e) => {
-    if (e.target.matches('input, textarea')) return;
+    if (e.target && e.target.matches && e.target.matches('input, textarea')) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (k === 'escape') { if (openOv) hideOv(openOv); return; }
